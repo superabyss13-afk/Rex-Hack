@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sorgu Paneli — Paylaş</title>
+<style>
+  :root{
+    --bg:#071029;
+    --panel:#0d1626;
+    --glass: rgba(255,255,255,0.04);
+    --accent: rgba(255,255,255,0.06);
+    --text: #e9f0ff;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(120,80,200,0.06), transparent 8%),
+      radial-gradient(800px 400px at 90% 90%, rgba(0,200,255,0.03), transparent 8%),
+      var(--bg);
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px;
+    box-sizing:border-box;
+  }
+
+  /* Rainbow frame wrapper */
+  .rain-wrap{
+    position:relative;
+    padding:6px; /* space for glow */
+    border-radius:14px;
+    /* animated conic gradient border */
+    background: conic-gradient(from 0deg,
+      #ff3cac, #8a2be2, #00a1ff, #00ff9f, #ffd500, #ff3cac);
+    filter: blur(0.8px);
+  }
+
+  /* Outer glow */
+  .rain-wrap::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:18px;
+    background: conic-gradient(from 60deg,
+      rgba(255,60,172,0.55), rgba(138,43,226,0.55),
+      rgba(0,161,255,0.55), rgba(0,255,159,0.55),
+      rgba(255,213,0,0.55), rgba(255,60,172,0.55));
+    z-index:0;
+    filter: blur(18px);
+    opacity:0.9;
+    transform: rotate(0deg);
+    animation: spin 10s linear infinite;
+    mix-blend-mode: screen;
+  }
+
+  @keyframes spin {
+    from {transform: rotate(0deg);}
+    to   {transform: rotate(360deg);}
+  }
+
+  /* Panel (the actual card) */
+  .panel{
+    position:relative;
+    z-index:1;
+    width:min(920px, 96vw);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;
+    padding:28px;
+    box-shadow: 0 6px 40px rgba(2,6,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    backdrop-filter: blur(6px) saturate(110%);
+    box-sizing:border-box;
+  }
+
+  h1{
+    margin:0 0 12px 0;
+    font-size:20px;
+    letter-spacing:0.2px;
+    color:var(--text);
+  }
+  p.hint{
+    margin:0 0 18px 0;
+    color: #bcd3ff;
+    opacity:0.75;
+    font-size:13px;
+  }
+
+  .search-row{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:16px;
+  }
+
+  .search-input{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+    border-radius:10px;
+    padding:10px 12px;
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 3px 12px rgba(2,6,23,0.5);
+  }
+
+  .search-input input{
+    flex:1;
+    border:0;
+    background:transparent;
+    outline:none;
+    color:var(--text);
+    font-size:16px;
+    padding:6px 8px;
+  }
+
+  .search-input .icon{
+    width:36px;height:36px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02);
+    color: #fff;
+    opacity:0.9;
+    font-weight:600;
+  }
+
+  textarea#body{
+    width:100%;
+    min-height:180px;
+    resize:vertical;
+    border-radius:10px;
+    padding:12px;
+    border:1px solid rgba(255,255,255,0.03);
+    background: rgba(0,0,0,0.18);
+    color:var(--text);
+    font-size:15px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+
+  .row-actions{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+    justify-content:flex-end;
+  }
+
+  button{
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    color:var(--text);
+    border:1px solid rgba(255,255,255,0.04);
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button.primary{
+    background: linear-gradient(90deg, rgba(255,60,172,0.16), rgba(0,161,255,0.14));
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    font-weight:600;
+  }
+  button:active{ transform:translateY(1px) }
+
+  /* small note + preview */
+  .preview{
+    margin-top:18px;
+    padding:12px;
+    border-radius:8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+    border:1px dashed rgba(255,255,255,0.02);
+    color:#cfe8ff;
+    font-size:14px;
+    white-space:pre-wrap;
+    max-height:260px;
+    overflow:auto;
+  }
+
+  /* responsive tweaks */
+  @media (max-width:520px){
+    .search-row{flex-direction:column;align-items:stretch}
+    .row-actions{justify-content:stretch;flex-direction:column-reverse}
+    button{width:100%}
+  }
+</style>
+</head>
+<body>
+  <div class="rain-wrap" aria-hidden="true"></div> <!-- decorative; sits behind -->
+  <div class="panel" role="main" aria-labelledby="title">
+    <h1 id="title">Sorgu Paneli — Paylaş</h1>
+    <p class="hint">Buraya kısa başlık/gönderi yaz. "Paylaş" dediğinde link oluşur — linki başkalarına gönderince aynı metin açılır.</p>
+
+    <div class="search-row" aria-label="Sorgu alanı">
+      <div class="search-input" title="Başlık">
+        <div class="icon">?</div>
+        <input id="titleInput" type="text" placeholder="Sorgu başlığı (ör. Deneme Sorgusu)" aria-label="Sorgu başlığı" />
+      </div>
+      <button id="shareBtn" class="primary" title="Link oluştur ve kopyala">Paylaş</button>
+    </div>
+
+    <textarea id="body" placeholder="Buraya özel içeriğini yaz. Kod parçacığı, not, soru — her şey." aria-label="İçerik"></textarea>
+
+    <div class="row-actions" role="toolbar" aria-label="Düğmeler">
+      <button id="copyBtn">Linki Kopyala</button>
+      <button id="clearBtn" title="Temizle">Temizle</button>
+    </div>
+
+    <div style="margin-top:14px;font-size:13px;color:#bcd3ff;opacity:0.85">Canlı Önizleme:</div>
+    <div id="preview" class="preview" aria-live="polite"></div>
+  </div>
+
+<script>
+(function(){
+  const titleIn = document.getElementById('titleInput');
+  const body = document.getElementById('body');
+  const preview = document.getElementById('preview');
+  const shareBtn = document.getElementById('shareBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // update preview
+  function updatePreview(){
+    const t = titleIn.value.trim();
+    const b = body.value;
+    let out = "";
+    if(t) out += t + "\\n\\n";
+    out += b || "(Boş)";
+    preview.textContent = out;
+  }
+
+  // create shareable link (use hash so it's static-hostable)
+  function createShareLink(){
+    const payload = {
+      t: titleIn.value || "",
+      b: body.value || ""
+    };
+    const encoded = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+    const base = location.origin + location.pathname;
+    const url = base + "#" + encoded;
+    // replace state so we don't add history entries
+    try { history.replaceState(null, "", "#" + encoded); } catch(e){}
+    return url;
+  }
+
+  // parse incoming hash
+  function loadFromHash(){
+    const h = location.hash.slice(1);
+    if(!h) return;
+    try{
+      const json = decodeURIComponent(escape(atob(h)));
+      const data = JSON.parse(json);
+      if(data.t) titleIn.value = data.t;
+      if(data.b) body.value = data.b;
+    }catch(e){
+      console.warn("Hash decode hata:", e);
+    }
+  }
+
+  // copy text to clipboard
+  async function copyToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    } else {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  // events
+  titleIn.addEventListener('input', updatePreview);
+  body.addEventListener('input', updatePreview);
+
+  shareBtn.addEventListener('click', async () => {
+    const url = createShareLink();
+    await copyToClipboard(url).catch(()=>{});
+    shareBtn.textContent = "Link kopyalandı ✓";
+    setTimeout(()=> shareBtn.textContent = "Paylaş", 1800);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const url = createShareLink();
+    await copyToClipboard(url);
+    copyBtn.textContent = "Kopyalandı ✓";
+    setTimeout(()=> copyBtn.textContent = "Linki Kopyala", 1600);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if(!confirm("Alanları temizlemek istediğine emin misin?")) return;
+    titleIn.value = "";
+    body.value = "";
+    updatePreview();
+    try { history.replaceState(null, "", location.pathname); } catch(e){}
+  });
+
+  // load if hash present
+  loadFromHash();
+  updatePreview();
+
+  // support paste of direct shared text (optional UX)
+  window.addEventListener('hashchange', () => { loadFromHash(); updatePreview(); });
+
+})();
+</script>
+</body>
+</html>        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
